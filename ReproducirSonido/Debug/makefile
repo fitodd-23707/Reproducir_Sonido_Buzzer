@@ -60,8 +60,8 @@ all: main-build
 main-build: ReproducirSonido.elf secondary-outputs
 
 # Tool invocations
-ReproducirSonido.elf ReproducirSonido.map: $(OBJS) $(USER_OBJS) C:\Users\ffdd3\Documents\UVG_2026_1\Digital2\Lab7_Nucleo\ReproducirSonido\STM32F446RETX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "ReproducirSonido.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\ffdd3\Documents\UVG_2026_1\Digital2\Lab7_Nucleo\ReproducirSonido\STM32F446RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="ReproducirSonido.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+ReproducirSonido.elf ReproducirSonido.map: $(OBJS) $(USER_OBJS) C:\Users\ffdd3\Documents\UVG_2026_1\Digital2\Lab7_Nucleo\Reproducir_Sonido_Buzzer\ReproducirSonido\STM32F446RETX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "ReproducirSonido.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\ffdd3\Documents\UVG_2026_1\Digital2\Lab7_Nucleo\Reproducir_Sonido_Buzzer\ReproducirSonido\STM32F446RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="ReproducirSonido.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

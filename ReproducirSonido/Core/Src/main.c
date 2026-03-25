@@ -34,7 +34,6 @@
 #define TIM_FREQ 84000000
 #define ARR 100
 
-
 #define NOTA_B0 31
 #define NOTA_C1 33
 #define NOTA_CS1 35
@@ -144,7 +143,7 @@ DMA_HandleTypeDef hdma_usart2_rx;
 // Aproximación monofónica de Floral Fury (riff principal)
 // 0 = silencio
 
-uint8_t RxControl[1];
+uint8_t RxData[1];
 
 int melody[] = {
     440, 523, 587, 698, 659, 587, 523, 440,
@@ -153,24 +152,41 @@ int melody[] = {
     440, 523, 587, 659, 698, 587, 440, 0
 };
 
+int melodia1[] = {
+    // Parte 1
+    NOTA_E5, NOTA_E5, NOTA_D5, NOTA_E5, NOTA_C5, NOTA_A4, NOTA_D5, NOTA_D5,
+
+    // Parte 2 (x3)
+    NOTA_C5, NOTA_C5, NOTA_B4, NOTA_C5, NOTA_A4, NOTA_FS5,
+    NOTA_B4, NOTA_B4, NOTA_C5, NOTA_A4, NOTA_C5, NOTA_A4, NOTA_FS5,
+
+    NOTA_C5, NOTA_C5, NOTA_B4, NOTA_C5, NOTA_A4, NOTA_FS5,
+    NOTA_B4, NOTA_B4, NOTA_C5, NOTA_A4, NOTA_C5, NOTA_A4, NOTA_FS5,
+
+    NOTA_C5, NOTA_C5, NOTA_B4, NOTA_C5, NOTA_A4, NOTA_FS5,
+    NOTA_B4, NOTA_B4, NOTA_C5, NOTA_A4, NOTA_C5, NOTA_A4, NOTA_FS5
+};
+
 int duration[] = {
     214, 214, 214, 214, 214, 214, 214, 214,
     214, 214, 214, 214, 214, 214, 214, 214,
     214, 214, 429, 214, 214, 214, 214, 214,
-    214, 214, 214, 214, 429, 429, 429, 214
+    214, 214, 214, 214, 429, 429, 429, 214,
+    214, 214, 429, 214, 214, 214, 214, 214,
+    214, 214, 214, 214, 429, 429, 429
 };
 
-//int tones[] = {
-//    C5, E5, G5, A5, G5, E5, C5, REST,
-//    D5, F5, A5, G5, F5, D5, C5, REST,
-//    E5, G5, A5, C5, A5, G5, E5, REST,
-//    F5, E5, D5, C5, G4, C5, REST, REST,
-//
-//    C5, D5, E5, G5, E5, C5, D5, REST,
-//    E5, F5, G5, A5, G5, F5, E5, REST,
-//    G5, E5, C5, D5, E5, C5, A4, REST,
-//    C5, G4, C5, E5, D5, C5, REST, REST
-//};
+int tones[] = {
+    NOTA_C5, NOTA_E5, NOTA_G5, NOTA_A5, NOTA_G5, NOTA_E5, NOTA_C5, 0,
+	NOTA_D5, NOTA_F5, NOTA_A5, NOTA_G5, NOTA_F5, NOTA_D5, NOTA_C5, 0,
+	NOTA_E5, NOTA_G5, NOTA_A5, NOTA_C5, NOTA_A5, NOTA_G5, NOTA_E5, 0,
+	NOTA_F5, NOTA_E5, NOTA_D5, NOTA_C5, NOTA_G4, NOTA_C5, 0, 0,
+
+	NOTA_C5, NOTA_D5, NOTA_E5, NOTA_G5, NOTA_E5, NOTA_C5, NOTA_D5, 0,
+	NOTA_E5, NOTA_F5, NOTA_G5, NOTA_A5, NOTA_G5, NOTA_F5, NOTA_E5, 0,
+	NOTA_G5, NOTA_E5, NOTA_C5, NOTA_D5, NOTA_E5, NOTA_C5, NOTA_A4, 0,
+	NOTA_C5, NOTA_G4, NOTA_C5, NOTA_E5, NOTA_D5, NOTA_C5, 0, 0
+};
 
 int durations[] = {
     180, 180, 180, 300, 180, 180, 300, 120,
@@ -320,7 +336,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
-  UART_Start_Receive_DMA(&huart2, (uint8_t *)RxControl, 1);
+  UART_Start_Receive_DMA(&huart2, (uint8_t *)RxData, 1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -328,7 +344,7 @@ int main(void)
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
 
   //playTone(melody, duration, NULL, ((sizeof(melody))/(sizeof(melody[0]))));
-  //playTone(tones, durations, NULL, ((sizeof(tones))/(sizeof(tones[0]))));
+  //playTone(melodia1, durations, NULL, ((sizeof(tones))/(sizeof(tones[0]))));
   //playTone(melodia, tiempo, NULL, ((sizeof(melodia))/(sizeof(melodia[0]))));
 
   noTone();
@@ -340,9 +356,11 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 	//playTone(melody, duration, NULL, ((sizeof(melody))/(sizeof(melody[0]))));
-	  if (Menu[0] == '1'){
-		  playTone(melodia, tiempo, NULL, ((sizeof(melodia))/(sizeof(melodia[0]))));
-	  }
+	 if (RxData[0] == '1'){
+		 playTone(melodia, tiempo, NULL, ((sizeof(melodia))/(sizeof(melodia[0]))));
+		 RxData[0] = '0';
+		 HAL_UART_Transmit(&huart2, Menu, sizeof(Menu), 5000);
+	 }
 	//noTone();
   }
   /* USER CODE END 3 */
@@ -548,7 +566,7 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
-	UART_Start_Receive_DMA(&huart2, (uint8_t *)RxControl, 1);
+	UART_Start_Receive_DMA(&huart2, (uint8_t *)RxData, 1);
 }
 /* USER CODE END 4 */
 
